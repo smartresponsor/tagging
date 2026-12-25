@@ -32,16 +32,17 @@ final class TagAssignmentEntity
         #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
         private readonly \DateTimeImmutable $createdAt = new \DateTimeImmutable(),
     ) {
-        if ('' === trim($tenant)) {
-            throw new \InvalidArgumentException('Assignment tenant must not be empty.');
-        }
+        self::assertCanonicalIdentity($id, 'Assignment id');
+        self::assertCanonicalIdentity($tenant, 'Assignment tenant');
+        self::assertCanonicalIdentity($tagId, 'Assignment tag id');
+        self::assertCanonicalIdentity($assignedType, 'Assigned type');
+        self::assertCanonicalIdentity($assignedId, 'Assigned identifier');
+    }
 
-        if ('' === trim($tagId)) {
-            throw new \InvalidArgumentException('Assignment tag id must not be empty.');
-        }
-
-        if ('' === trim($assignedType) || '' === trim($assignedId)) {
-            throw new \InvalidArgumentException('Assigned type and identifier must not be empty.');
+    private static function assertCanonicalIdentity(string $value, string $label): void
+    {
+        if ('' === $value || $value !== trim($value)) {
+            throw new \InvalidArgumentException($label.' must be a non-empty trimmed value.');
         }
     }
 
